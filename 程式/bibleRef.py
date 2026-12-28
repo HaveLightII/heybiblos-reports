@@ -3,7 +3,10 @@ import re
 import sqlite3
 from pathlib import Path
 
-dbPath = Path(__file__).resolve().parents[2] / '經文資料庫' / 'bible.db'
+_base = Path(__file__).resolve().parents[2]
+dbPath = _base / '經文資料庫' / 'bible.db'
+if not dbPath.exists():
+    dbPath = _base / 'heybiblos' / '經文資料庫' / 'bible.db'
 digits = '〇一二三四五六七八九'
 cnValues = {ch: i for i, ch in enumerate(digits)} | {'○': 0, '零': 0}
 

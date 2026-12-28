@@ -24,6 +24,11 @@ for b in batches:
     done.append({'批次': name, '分類': b['分類'], '題數': b['題數']})
     for r in json.loads((work / '結果' / f'{name}.json').read_text()):
         verdicts[r['題號']] = r
+# 與舊快照指紋相同而沿用舊判定的題（prepare.py 產生）
+inheritedPath = work / '沿用判定.json'
+if inheritedPath.exists():
+    for r in json.loads(inheritedPath.read_text()):
+        verdicts.setdefault(r['題號'], r)
 
 (root / '進度.json').write_text(json.dumps({
     '批次總數': len(batches),
@@ -71,13 +76,13 @@ for bankFile in sorted((root / '題庫').glob('*.json')):
         w.writerows(flagged)
     stats.append(s)
 
-order = ['各等級', '福音與救恩', '聖經逐章', '人物之旅', '詩歌副本', '召會歷史副本', '一年七次節期', '聖經之旅', '階段試驗']
+order = ['各等級', '福音與救恩', '聖經逐章', '人物之旅', '詩歌副本', '兒童詩歌', '召會歷史副本', '一年七次節期', '聖經之旅', '階段試驗', '看圖說經']
 stats.sort(key=lambda s: order.index(s['分類']) if s['分類'] in order else 99)
 total = {k: sum(s[k] for s in stats) for k in ['總題數', '已審查', '不合格', '需人工複核', *'ABCDE']}
 lines = [
     '# 審查統計',
     '',
-    f'已完成 {len(done)}／{len(batches)} 批。複製題（聖經逐章、人物之旅、福音之旅、階段試驗中與原題完全相同者）沿用原題判定，計入各分類的已審查題數。',
+    f'新批次已完成 {len(done)}／{len(batches)} 批；與 2026-12-06 舊快照指紋相同者沿用舊判定。複製題（指紋相同者）沿用原題判定，計入各分類的已審查題數。',
     '不合格題可同時有多個不合格項目，所以 A–E 加總會大於不合格題數。需人工複核題數包含「判定為需人工複核」及「不合格但部分項目資料不足」兩種。',
     '',
     '| 分類 | 總題數 | 已審查 | 不合格 | A 概念 | B 正解唯一 | C 可推得 | D 洩題 | E 題幹附經文 | 需人工複核 |',
