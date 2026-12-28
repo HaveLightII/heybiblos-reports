@@ -1,4 +1,7 @@
-"""核對一個批次的審查結果檔是否完整、格式正確。用法：python3 checkResult.py b0001"""
+"""核對一個批次的審查結果檔是否完整、格式正確。用法：python3 checkResult.py b0001
+
+歷史結果可含已移除的 D 項目，彙整時由 merge.py 忽略；新審查只判 A、B、C、E。
+"""
 import json
 import sys
 from pathlib import Path
